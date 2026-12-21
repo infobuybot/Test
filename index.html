@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRNL Key System</title>
+  <style>
+    body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #0e0e0e; color: #e6e6e6; font-family: Consolas, monospace; }
+    .card { background: #161616; border: 1px solid #333; border-radius: 8px; padding: 24px;
+      width: 90%; max-width: 420px; text-align: center; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .keybox { background: #0c0c0c; border: 1px solid #2c2c2c; padding: 12px; border-radius: 4px;
+      word-break: break-all; margin: 14px 0; font-size: 14px; color: #5fcd6e; }
+    button { background: #262626; color: #fff; border: 1px solid #444; padding: 10px 18px;
+      border-radius: 4px; cursor: pointer; font-family: inherit; }
+    button:hover { background: #333; }
+    .muted { color: #888; font-size: 12px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>KRNL Key System (24h)</h2>
+    <div id="status" class="muted">Generating key for your HWID...</div>
+    <div id="key" class="keybox" style="display:none;"></div>
+    <button id="copyBtn" style="display:none;">Copy Key</button>
+  </div>
+  <script>
+    const WORKER_URL = "https://krnl.infobuybot.workers.dev";
+    const hwid = new URLSearchParams(location.search).get("hwid");
+    const statusEl = document.getElementById("status");
+    const keyEl = document.getElementById("key");
+    const copyBtn = document.getElementById("copyBtn");
+
+    if (!hwid) {
+      statusEl.textContent = "HWID not found. Open this link from KRNL.";
+    } else {
+      fetch(`${WORKER_URL}/generate?hwid=${encodeURIComponent(hwid)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || "error");
+          statusEl.textContent = "Your 24h key (bound to your HWID):";
+          keyEl.textContent = data.key;
+          keyEl.style.display = "block";
+          copyBtn.style.display = "inline-block";
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(data.key);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => copyBtn.textContent = "Copy Key", 1500);
+          };
+        })
+        .catch(() => { statusEl.textContent = "Failed to generate key."; });
+    }
+  </script>
+</body>
+</html>
